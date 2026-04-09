@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP Fetch API JS - Redes y Telecomunicaciones</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    header {
+      background: #1a73e8;
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+
+    main {
+      width: 92%;
+      max-width: 1200px;
+      margin: 20px auto;
+    }
+
+    section {
+      background: white;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #1a73e8;
+      margin-top: 0;
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1558b0;
+    }
+
+    .resultado {
+      background: #f9fbfc;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    .up, .activa, .activo, .reachable, .fulfilled {
+      background: #2ecc71;
+    }
+
+    .down, .restringida, .inactivo, .unreachable, .rejected {
+      background: #e74c3c;
+    }
+
+    .critica { background: #c0392b; }
+    .alta { background: #e67e22; }
+    .media { background: #f1c40f; color: black; }
+    .baja { background: #3498db; }
+
+    .abierta { background: #c0392b; }
+    .en_revision { background: #f39c12; color: black; }
+    .cerrada { background: #7f8c8d; }
+
+    .topologia-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .nodo {
+      width: 200px;
+      border-radius: 8px;
+      padding: 12px;
+      background: #eef4ff;
+      border: 1px solid #cfe0ff;
+    }
+
+    .nodo.down {
+      background: #ffe9e9;
+      border-color: #f5b2b2;
+    }
+
+    .mensaje-error {
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .subtitulo {
+      margin: 0 0 10px 0;
+      color: #555;
+    }
+
+    ul {
+      margin-top: 8px;
+    }
+
+    code {
+      background: #eef1f4;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .controles {
+        flex-direction: column;
+      }
+
+      .nodo {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TP Fetch API JS</h1>
+    <p>Consumo de Servicios en Redes y Telecomunicaciones</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Ejercicio 1 - Inventario de Dispositivos</h2>
+      <p class="subtitulo">GET básico, <code>.then()</code>, <code>Response.json()</code>, tabla dinámica.</p>
+      <div class="controles">
+        <button onclick="ejercicio1()">Cargar dispositivos</button>
+      </div>
+      <div id="resultado1" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 2 - Dispositivo por ID</h2>
+      <p class="subtitulo">URL dinámica, <code>async/await</code> y manejo de 404.</p>
+      <div class="controles">
+        <input type="number" id="inputIdDispositivo" placeholder="Ingrese ID (1 a 8)">
+        <button onclick="ejercicio2()">Buscar dispositivo</button>
+      </div>
+      <div id="resultado2" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 3 - Interfaces con Query Parameters</h2>
+      <p class="subtitulo">Uso de <code>URLSearchParams</code> y cálculo de utilización.</p>
+      <div class="controles">
+        <input type="number" id="inputIdInterfaces" placeholder="ID de dispositivo">
+        <button onclick="ejercicio3()">Mostrar interfaces</button>
+      </div>
+      <div id="resultado3" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 4 - VLANs con Filtrado Local</h2>
+      <p class="subtitulo">Se cargan una vez y luego se filtran localmente sin nueva petición.</p>
+      <div class="controles">
+        <button onclick="cargarVlans()">Cargar VLANs</button>
+        <input type="text" id="inputFiltroVlan" placeholder="Buscar por nombre o segmento" oninput="filtrarVlans()">
+      </div>
+      <div id="resultado4" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 5 - Alertas con Múltiples Filtros</h2>
+      <p class="subtitulo">Filtros por severidad y estado, con orden por prioridad.</p>
+      <div class="controles">
+        <select id="selectSeveridad">
+          <option value="">Todas las severidades</option>
+          <option value="critica">Crítica</option>
+          <option value="alta">Alta</option>
+          <option value="media">Media</option>
+          <option value="baja">Baja</option>
+        </select>
+
+        <select id="selectEstadoAlerta">
+          <option value="">Todos los estados</option>
+          <option value="abierta">Abierta</option>
+          <option value="en_revision">En revisión</option>
+          <option value="cerrada">Cerrada</option>
+        </select>
+
+        <button onclick="ejercicio5()">Mostrar alertas</button>
+      </div>
+      <div id="resultado5" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 6 - Simulación de Ping (POST)</h2>
+      <p class="subtitulo">Petición POST con <code>method</code>, <code>headers</code> y <code>body</code>.</p>
+      <div class="controles">
+        <input type="text" id="inputHostPing" placeholder="Ej: 8.8.8.8 o 192.168.10.22">
+        <button onclick="ejercicio6()">Hacer ping</button>
+      </div>
+      <div id="resultado6" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 7 - Protocolos + Tráfico con Promise.all()</h2>
+      <p class="subtitulo">Peticiones paralelas y cálculo de promedio.</p>
+      <div class="controles">
+        <button onclick="ejercicio7()">Cargar dashboard</button>
+      </div>
+      <div id="resultado7" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 8 - Visualización de Topología</h2>
+      <p class="subtitulo">JSON jerárquico, nodos y enlaces, con estado visual.</p>
+      <div class="controles">
+        <button onclick="ejercicio8()">Mostrar topología</button>
+      </div>
+      <div id="resultado8" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 9 - Consulta DNS y Geolocalización IP</h2>
+      <p class="subtitulo">Validación con RegExp y fetch encadenado.</p>
+      <div class="controles">
+        <input type="text" id="inputConsultaIP" placeholder="Ej: 8.8.8.8">
+        <button onclick="ejercicio9()">Consultar IP</button>
+      </div>
+      <div id="resultado9" class="resultado"></div>
+    </section>
+
+    <section>
+      <h2>Ejercicio 10 - Dashboard SLA con Promise.allSettled()</h2>
+      <p class="subtitulo">Reporte completo con manejo de resultados parciales.</p>
+      <div class="controles">
+        <button onclick="ejercicio10()">Generar reporte SLA</button>
+      </div>
+      <div id="resultado10" class="resultado"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================
+    // BASE DE DATOS SIMULADA
+    // =========================
+    const DB = {
+      "dispositivos": [
+        { "id": 1, "nombre": "Router Core Cisco ASR 1001-X", "ip": "192.168.1.1", "tipo": "router", "fabricante": "Cisco", "modelo": "ASR 1001-X", "estado": "up", "uptime_dias": 245 },
+        { "id": 2, "nombre": "Switch Distribucion Cisco Catalyst 9300", "ip": "192.168.1.2", "tipo": "switch_l3", "fabricante": "Cisco", "modelo": "Catalyst 9300", "estado": "up", "uptime_dias": 198 },
+        { "id": 3, "nombre": "Firewall Fortinet FortiGate 100F", "ip": "10.0.0.1", "tipo": "firewall", "fabricante": "Fortinet", "modelo": "FortiGate 100F", "estado": "up", "uptime_dias": 312 },
+        { "id": 4, "nombre": "Access Point UniFi U6 Piso 1", "ip": "192.168.10.21", "tipo": "ap", "fabricante": "Ubiquiti", "modelo": "UniFi U6", "estado": "up", "uptime_dias": 121 },
+        { "id": 5, "nombre": "Access Point UniFi U6 Piso 2", "ip": "192.168.10.22", "tipo": "ap", "fabricante": "Ubiquiti", "modelo": "UniFi U6", "estado": "down", "uptime_dias": 0 },
+        { "id": 6, "nombre": "Servidor DNS Primario", "ip": "172.16.0.10", "tipo": "server", "fabricante": "Dell", "modelo": "PowerEdge R540", "estado": "up", "uptime_dias": 410 },
+        { "id": 7, "nombre": "Servidor DNS Secundario", "ip": "172.16.0.11", "tipo": "server", "fabricante": "Dell", "modelo": "PowerEdge R540", "estado": "up", "uptime_dias": 405 },
+        { "id": 8, "nombre": "Servidor de Monitoreo Zabbix", "ip": "172.16.0.20", "tipo": "server", "fabricante": "HP", "modelo": "ProLiant DL360", "estado": "up", "uptime_dias": 287 }
+      ],
+      "interfaces": [
+        { "id": 101, "dispositivo_id": 1, "nombre": "GigabitEthernet0/0/0", "ip": "192.168.1.1", "velocidad": 1000, "estado": "up", "trafico_in": 420, "trafico_out": 390 },
+        { "id": 102, "dispositivo_id": 1, "nombre": "GigabitEthernet0/0/1", "ip": "10.10.10.1", "velocidad": 1000, "estado": "up", "trafico_in": 250, "trafico_out": 210 },
+        { "id": 103, "dispositivo_id": 2, "nombre": "TenGigabitEthernet1/0/1", "ip": "192.168.2.1", "velocidad": 10000, "estado": "up", "trafico_in": 5200, "trafico_out": 4800 },
+        { "id": 104, "dispositivo_id": 2, "nombre": "TenGigabitEthernet1/0/2", "ip": "192.168.2.2", "velocidad": 10000, "estado": "up", "trafico_in": 3300, "trafico_out": 2950 },
+        { "id": 105, "dispositivo_id": 3, "nombre": "port1", "ip": "10.0.0.1", "velocidad": 1000, "estado": "up", "trafico_in": 640, "trafico_out": 610 },
+        { "id": 106, "dispositivo_id": 3, "nombre": "port2", "ip": "172.16.1.1", "velocidad": 1000, "estado": "up", "trafico_in": 710, "trafico_out": 680 },
+        { "id": 107, "dispositivo_id": 4, "nombre": "wlan0", "ip": "192.168.10.21", "velocidad": 1200, "estado": "up", "trafico_in": 320, "trafico_out": 290 },
+        { "id": 108, "dispositivo_id": 5, "nombre": "wlan0", "ip": "192.168.10.22", "velocidad": 1200, "estado": "down", "trafico_in": 0, "trafico_out": 0 }
+      ],
+      "vlans": [
+        { "id": 10, "nombre": "Administracion", "descripcion": "Red de gestion de equipos", "segmento": "192.168.10.0/24", "cantidad_dispositivos": 14, "estado": "activa" },
+        { "id": 20, "nombre": "Usuarios", "descripcion": "Red corporativa de usuarios finales", "segmento": "192.168.20.0/24", "cantidad_dispositivos": 85, "estado": "activa" },
+        { "id": 30, "nombre": "Servidores", "descripcion": "Segmento para servidores internos", "segmento": "172.16.0.0/24", "cantidad_dispositivos": 12, "estado": "activa" },
+        { "id": 40, "nombre": "VoIP", "descripcion": "Telefonia IP y softphones", "segmento": "192.168.40.0/24", "cantidad_dispositivos": 33, "estado": "activa" },
+        { "id": 50, "nombre": "Invitados", "descripcion": "Acceso WiFi para visitantes", "segmento": "192.168.50.0/24", "cantidad_dispositivos": 41, "estado": "restringida" },
+        { "id": 60, "nombre": "CCTV", "descripcion": "Camaras IP y videovigilancia", "segmento": "192.168.60.0/24", "cantidad_dispositivos": 18, "estado": "activa" }
+      ],
+      "alertas": [
+        { "id": 1, "timestamp": "2025-10-10T08:15:00Z", "dispositivo_id": 5, "dispositivo": "Access Point UniFi U6 Piso 2", "severidad": "critica", "estado": "abierta", "mensaje": "El dispositivo no responde por ICMP" },
+        { "id": 2, "timestamp": "2025-10-10T08:25:00Z", "dispositivo_id": 3, "dispositivo": "Firewall Fortinet FortiGate 100F", "severidad": "alta", "estado": "en_revision", "mensaje": "Uso de CPU superior al 85%" },
+        { "id": 3, "timestamp": "2025-10-10T08:40:00Z", "dispositivo_id": 2, "dispositivo": "Switch Distribucion Cisco Catalyst 9300", "severidad": "media", "estado": "abierta", "mensaje": "Paquetes descartados en uplink principal" },
+        { "id": 4, "timestamp": "2025-10-10T09:05:00Z", "dispositivo_id": 6, "dispositivo": "Servidor DNS Primario", "severidad": "baja", "estado": "cerrada", "mensaje": "Tiempo de respuesta DNS elevado" },
+        { "id": 5, "timestamp": "2025-10-10T09:20:00Z", "dispositivo_id": 8, "dispositivo": "Servidor de Monitoreo Zabbix", "severidad": "alta", "estado": "abierta", "mensaje": "Espacio en disco por encima del 90%" }
+      ],
+      "protocolos": [
+        { "id": 1, "nombre": "OSPF", "estado": "activo", "area": "0.0.0.0", "neighbors": 4, "router_id": "192.168.1.1" },
+        { "id": 2, "nombre": "BGP", "estado": "activo", "asn_local": 65001, "asn_remoto": 65002, "neighbors": 2 },
+        { "id": 3, "nombre": "EIGRP", "estado": "inactivo", "asn": 100, "neighbors": 0 }
+      ],
+      "trafico": [
+        { "id": 1, "hora": "08:00", "in_mbps": 320, "out_mbps": 280 },
+        { "id": 2, "hora": "09:00", "in_mbps": 410, "out_mbps": 355 },
+        { "id": 3, "hora": "10:00", "in_mbps": 520, "out_mbps": 460 },
+        { "id": 4, "hora": "11:00", "in_mbps": 610, "out_mbps": 540 },
+        { "id": 5, "hora": "12:00", "in_mbps": 580, "out_mbps": 500 },
+        { "id": 6, "hora": "13:00", "in_mbps": 490, "out_mbps": 430 },
+        { "id": 7, "hora": "14:00", "in_mbps": 450, "out_mbps": 390 },
+        { "id": 8, "hora": "15:00", "in_mbps": 530, "out_mbps": 470 },
+        { "id": 9, "hora": "16:00", "in_mbps": 670, "out_mbps": 590 },
+        { "id": 10, "hora": "17:00", "in_mbps": 720, "out_mbps": 640 },
+        { "id": 11, "hora": "18:00", "in_mbps": 690, "out_mbps": 610 },
+        { "id": 12, "hora": "19:00", "in_mbps": 540, "out_mbps": 480 }
+      ],
+      "topologia": [
+        {
+          "id": 1,
+          "nodos": [
+            { "id": 1, "label": "Router Core", "tipo": "router", "estado": "up" },
+            { "id": 2, "label": "Switch Distribucion", "tipo": "switch_l3", "estado": "up" },
+            { "id": 3, "label": "Firewall", "tipo": "firewall", "estado": "up" },
+            { "id": 4, "label": "AP Piso 1", "tipo": "ap", "estado": "up" },
+            { "id": 5, "label": "AP Piso 2", "tipo": "ap", "estado": "down" },
+            { "id": 6, "label": "DNS Primario", "tipo": "server", "estado": "up" },
+            { "id": 7, "label": "DNS Secundario", "tipo": "server", "estado": "up" },
+            { "id": 8, "label": "Internet", "tipo": "nube", "estado": "up" }
+          ],
+          "enlaces": [
+            { "origen": 1, "destino": 2, "velocidad": "10Gbps", "tipo": "fibra" },
+            { "origen": 1, "destino": 3, "velocidad": "1Gbps", "tipo": "ethernet" },
+            { "origen": 2, "destino": 4, "velocidad": "1Gbps", "tipo": "ethernet" },
+            { "origen": 2, "destino": 5, "velocidad": "1Gbps", "tipo": "ethernet" },
+            { "origen": 2, "destino": 6, "velocidad": "1Gbps", "tipo": "ethernet" },
+            { "origen": 2, "destino": 7, "velocidad": "1Gbps", "tipo": "ethernet" },
+            { "origen": 3, "destino": 8, "velocidad": "1Gbps", "tipo": "wan" }
+          ]
+        }
+      ],
+      "dns": [
+        { "id": 1, "host": "router-core.red.local", "tipo": "A", "valor": "192.168.1.1" },
+        { "id": 2, "host": "switch-dist.red.local", "tipo": "A", "valor": "192.168.1.2" },
+        { "id": 3, "host": "fw.red.local", "tipo": "A", "valor": "10.0.0.1" },
+        { "id": 4, "host": "dns1.red.local", "tipo": "A", "valor": "172.16.0.10" },
+        { "id": 5, "host": "dns2.red.local", "tipo": "A", "valor": "172.16.0.11" },
+        { "id": 6, "host": "mail.red.local", "tipo": "MX", "valor": "mail.red.local" },
+        { "id": 7, "host": "red.local", "tipo": "NS", "valor": "dns1.red.local" }
+      ],
+      "ipinfo": [
+        { "id": 1, "ip": "8.8.8.8", "asn": "AS15169", "organizacion": "Google LLC", "pais": "Estados Unidos", "ciudad": "Mountain View", "isp": "Google", "tipo": "publica" },
+        { "id": 2, "ip": "1.1.1.1", "asn": "AS13335", "organizacion": "Cloudflare, Inc.", "pais": "Estados Unidos", "ciudad": "Los Angeles", "isp": "Cloudflare", "tipo": "publica" },
+        { "id": 3, "ip": "192.168.1.1", "asn": null, "organizacion": "Red interna corporativa", "pais": "Argentina", "ciudad": "Concepcion del Uruguay", "isp": "LAN interna", "tipo": "privada" }
+      ],
+      "sla": [
+        { "id": 1, "servicio": "Internet WAN", "disponibilidad_pct": 99.82, "latencia_promedio_ms": 18, "jitter_ms": 3, "paquetes_perdidos_pct": 0.2 },
+        { "id": 2, "servicio": "DNS Interno", "disponibilidad_pct": 99.95, "latencia_promedio_ms": 5, "jitter_ms": 1, "paquetes_perdidos_pct": 0.0 },
+        { "id": 3, "servicio": "WiFi Corporativo", "disponibilidad_pct": 98.7, "latencia_promedio_ms": 14, "jitter_ms": 4, "paquetes_perdidos_pct": 0.9 },
+        { "id": 4, "servicio": "Telefonia VoIP", "disponibilidad_pct": 99.1, "latencia_promedio_ms": 22, "jitter_ms": 6, "paquetes_perdidos_pct": 0.6 }
+      ],
+      "ping_samples": [
+        { "id": 1, "host": "8.8.8.8", "latencia_ms": 24, "estado": "reachable", "paquetes": { "enviados": 4, "recibidos": 4, "perdidos": 0 } },
+        { "id": 2, "host": "192.168.10.22", "latencia_ms": null, "estado": "unreachable", "paquetes": { "enviados": 4, "recibidos": 0, "perdidos": 4 } }
+      ]
+    };
+
+    // =========================
+    // HELPERS
+    // =========================
+    let vlansCache = [];
+
+    function mostrarError(id, mensaje) {
+      document.getElementById(id).innerHTML = `<p class="mensaje-error">Error: ${mensaje}</p>`;
+    }
+
+    function estadoBadge(valor) {
+      return `<span class="badge ${valor}">${valor}</span>`;
+    }
+
+    // =========================
+    // fakeFetch()
+    // Simula la API REST del TP
+    // =========================
+    function fakeFetch(endpoint, options = {}) {
+      return new Promise((resolve, reject) => {
+        const metodo = options.method || "GET";
+
+        setTimeout(() => {
+          try {
+            // EJ 1
+            if (endpoint === "/api/dispositivos" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.dispositivos
+              });
+              return;
+            }
+
+            // EJ 2
+            if (endpoint.startsWith("/api/dispositivos/") && metodo === "GET") {
+              const id = Number(endpoint.split("/").pop());
+              const dispositivo = DB.dispositivos.find(d => d.id === id);
+
+              if (!dispositivo) {
+                resolve({
+                  ok: false,
+                  status: 404,
+                  json: async () => ({ mensaje: "Dispositivo no encontrado" })
+                });
+                return;
+              }
+
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => dispositivo
+              });
+              return;
+            }
+
+            // EJ 3
+            if (endpoint.startsWith("/api/interfaces") && metodo === "GET") {
+              const url = new URL("http://fake.local" + endpoint);
+              const dispositivoId = Number(url.searchParams.get("dispositivo_id"));
+              const filtradas = DB.interfaces.filter(i => i.dispositivo_id === dispositivoId);
+
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => filtradas
+              });
+              return;
+            }
+
+            // EJ 4
+            if (endpoint === "/api/vlans" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.vlans
+              });
+              return;
+            }
+
+            // EJ 5
+            if (endpoint.startsWith("/api/alertas") && metodo === "GET") {
+              const url = new URL("http://fake.local" + endpoint);
+              const severidad = url.searchParams.get("severidad");
+              const estado = url.searchParams.get("estado");
+
+              let alertas = [...DB.alertas];
+
+              if (severidad) {
+                alertas = alertas.filter(a => a.severidad === severidad);
+              }
+
+              if (estado) {
+                alertas = alertas.filter(a => a.estado === estado);
+              }
+
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => alertas
+              });
+              return;
+            }
+
+            // EJ 6
+            if (endpoint === "/api/ping" && metodo === "POST") {
+              const body = JSON.parse(options.body || "{}");
+              const muestra = DB.ping_samples.find(p => p.host === body.host);
+
+              if (muestra) {
+                resolve({
+                  ok: true,
+                  status: 200,
+                  json: async () => muestra
+                });
+                return;
+              }
+
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                  host: body.host,
+                  latencia_ms: null,
+                  estado: "unreachable",
+                  paquetes: { enviados: 4, recibidos: 0, perdidos: 4 }
+                })
+              });
+              return;
+            }
+
+            // EJ 7
+            if (endpoint === "/api/protocolos" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.protocolos
+              });
+              return;
+            }
+
+            if (endpoint === "/api/trafico" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.trafico
+              });
+              return;
+            }
+
+            // EJ 8
+            if (endpoint === "/api/topologia" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.topologia[0]
+              });
+              return;
+            }
+
+            // EJ 9
+            if (endpoint.startsWith("/api/ipinfo/") && metodo === "GET") {
+              const ip = endpoint.split("/").pop();
+              const info = DB.ipinfo.find(item => item.ip === ip);
+
+              if (!info) {
+                resolve({
+                  ok: false,
+                  status: 404,
+                  json: async () => ({ mensaje: "IP no encontrada" })
+                });
+                return;
+              }
+
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => info
+              });
+              return;
+            }
+
+            if (endpoint === "/api/dns" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.dns
+              });
+              return;
+            }
+
+            // EJ 10
+            if (endpoint === "/api/sla" && metodo === "GET") {
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => DB.sla
+              });
+              return;
+            }
+
+            reject(new Error("Endpoint no soportado"));
+          } catch (error) {
+            reject(error);
+          }
+        }, 350);
+      });
+    }
+
+    // =========================
+    // EJERCICIO 1
+    // Tabla dinámica con estado visual
+    // =========================
+    function renderizarTablaDispositivos(dispositivos) {
+      const resultado = document.getElementById("resultado1");
+
+      let html = `
+        <table>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>IP</th>
+            <th>Tipo</th>
+            <th>Fabricante</th>
+            <th>Modelo</th>
+            <th>Estado</th>
+            <th>Uptime (días)</th>
+          </tr>
+      `;
+
+      dispositivos.forEach(d => {
+        html += `
+          <tr>
+            <td>${d.id}</td>
+            <td>${d.nombre}</td>
+            <td>${d.ip}</td>
+            <td>${d.tipo}</td>
+            <td>${d.fabricante}</td>
+            <td>${d.modelo}</td>
+            <td>${estadoBadge(d.estado)}</td>
+            <td>${d.uptime_dias}</td>
+          </tr>
+        `;
+      });
+
+      html += `</table>`;
+      resultado.innerHTML = html;
+    }
+
+    function ejercicio1() {
+      fakeFetch("/api/dispositivos")
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then(dispositivos => {
+          renderizarTablaDispositivos(dispositivos);
+        })
+        .catch(error => {
+          mostrarError("resultado1", error.message);
+        });
+    }
+
+    // =========================
+    // EJERCICIO 2
+    // URL dinámica + 404
+    // =========================
+    async function ejercicio2() {
+      const resultado = document.getElementById("resultado2");
+      const id = document.getElementById("inputIdDispositivo").value;
+
+      try {
+        if (!id) throw new Error("Ingrese un ID");
+
+        const response = await fakeFetch(`/api/dispositivos/${id}`);
+
+        if (response.status === 404) {
+          throw new Error("Dispositivo no encontrado");
+        }
+
+        const dispositivo = await response.json();
+        const { nombre, ip, tipo, fabricante, modelo, estado, uptime_dias } = dispositivo;
+
+        resultado.innerHTML = `
+          <p><strong>Nombre:</strong> ${nombre}</p>
+          <p><strong>IP:</strong> ${ip}</p>
+          <p><strong>Tipo:</strong> ${tipo}</p>
+          <p><strong>Fabricante:</strong> ${fabricante}</p>
+          <p><strong>Modelo:</strong> ${modelo}</p>
+          <p><strong>Estado:</strong> ${estadoBadge(estado)}</p>
+          <p><strong>Uptime:</strong> ${uptime_dias} días</p>
+        `;
+      } catch (error) {
+        mostrarError("resultado2", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 3
+    // URLSearchParams + utilización
+    // =========================
+    async function ejercicio3() {
+      const resultado = document.getElementById("resultado3");
+      const dispositivoId = document.getElementById("inputIdInterfaces").value;
+
+      try {
+        if (!dispositivoId) throw new Error("Ingrese un ID de dispositivo");
+
+        const params = new URLSearchParams({ dispositivo_id: dispositivoId });
+        const response = await fakeFetch(`/api/interfaces?${params.toString()}`);
+        const interfaces = await response.json();
+
+        if (interfaces.length === 0) {
+          resultado.innerHTML = "<p>No hay interfaces para ese dispositivo.</p>";
+          return;
+        }
+
+        let html = `
+          <table>
+            <tr>
+              <th>Nombre</th>
+              <th>IP</th>
+              <th>Velocidad</th>
+              <th>Estado</th>
+              <th>Tráfico IN</th>
+              <th>Tráfico OUT</th>
+              <th>Utilización</th>
+            </tr>
+        `;
+
+        interfaces.forEach(iface => {
+          const util = ((iface.trafico_in / iface.velocidad) * 100).toFixed(1);
+
+          html += `
+            <tr>
+              <td>${iface.nombre}</td>
+              <td>${iface.ip}</td>
+              <td>${iface.velocidad} Mbps</td>
+              <td>${estadoBadge(iface.estado)}</td>
+              <td>${iface.trafico_in} Mbps</td>
+              <td>${iface.trafico_out} Mbps</td>
+              <td>${util}%</td>
+            </tr>
+          `;
+        });
+
+        html += `</table>`;
+        resultado.innerHTML = html;
+      } catch (error) {
+        mostrarError("resultado3", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 4
+    // Caché local + filtrado sin nueva petición
+    // =========================
+    async function cargarVlans() {
+      try {
+        const response = await fakeFetch("/api/vlans");
+        vlansCache = await response.json();
+        renderizarVlans(vlansCache);
+      } catch (error) {
+        mostrarError("resultado4", error.message);
+      }
+    }
+
+    function filtrarVlans() {
+      const termino = document.getElementById("inputFiltroVlan").value.trim().toLowerCase();
+
+      const filtradas = vlansCache.filter(vlan =>
+        vlan.nombre.toLowerCase().includes(termino) ||
+        vlan.segmento.toLowerCase().includes(termino)
+      );
+
+      renderizarVlans(filtradas);
+    }
+
+    function renderizarVlans(vlans) {
+      const resultado = document.getElementById("resultado4");
+
+      if (vlans.length === 0) {
+        resultado.innerHTML = "<p>No se encontraron VLANs.</p>";
+        return;
+      }
+
+      let html = `
+        <table>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Segmento</th>
+            <th>Dispositivos</th>
+            <th>Estado</th>
+          </tr>
+      `;
+
+      vlans.forEach(v => {
+        html += `
+          <tr>
+            <td>${v.id}</td>
+            <td>${v.nombre}</td>
+            <td>${v.descripcion}</td>
+            <td>${v.segmento}</td>
+            <td>${v.cantidad_dispositivos}</td>
+            <td>${estadoBadge(v.estado)}</td>
+          </tr>
+        `;
+      });
+
+      html += `</table>`;
+      resultado.innerHTML = html;
+    }
+
+    // =========================
+    // EJERCICIO 5
+    // Múltiples params + .sort()
+    // =========================
+    async function ejercicio5() {
+      const resultado = document.getElementById("resultado5");
+      const severidad = document.getElementById("selectSeveridad").value;
+      const estado = document.getElementById("selectEstadoAlerta").value;
+
+      const params = new URLSearchParams();
+      if (severidad) params.append("severidad", severidad);
+      if (estado) params.append("estado", estado);
+
+      fakeFetch(`/api/alertas?${params.toString()}`)
+        .then(res => res.json())
+        .then(alertas => {
+          const orden = { critica: 0, alta: 1, media: 2, baja: 3 };
+
+          return alertas.sort((a, b) => {
+            return orden[a.severidad] - orden[b.severidad];
+          });
+        })
+        .then(alertasOrdenadas => {
+          if (alertasOrdenadas.length === 0) {
+            resultado.innerHTML = "<p>No hay alertas con esos filtros.</p>";
+            return;
+          }
+
+          let html = `
+            <table>
+              <tr>
+                <th>Fecha</th>
+                <th>Dispositivo</th>
+                <th>Severidad</th>
+                <th>Estado</th>
+                <th>Mensaje</th>
+              </tr>
+          `;
+
+          alertasOrdenadas.forEach(a => {
+            html += `
+              <tr>
+                <td>${a.timestamp}</td>
+                <td>${a.dispositivo}</td>
+                <td>${estadoBadge(a.severidad)}</td>
+                <td>${estadoBadge(a.estado)}</td>
+                <td>${a.mensaje}</td>
+              </tr>
+            `;
+          });
+
+          html += `</table>`;
+          resultado.innerHTML = html;
+        })
+        .catch(error => {
+          mostrarError("resultado5", error.message);
+        });
+    }
+
+    // =========================
+    // EJERCICIO 6
+    // POST + headers + JSON.stringify()
+    // =========================
+    async function ejercicio6() {
+      const resultado = document.getElementById("resultado6");
+      const host = document.getElementById("inputHostPing").value.trim();
+
+      try {
+        if (!host) throw new Error("Ingrese un host");
+
+        const opciones = {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ host: host, count: 4 })
+        };
+
+        const response = await fakeFetch("/api/ping", opciones);
+        const ping = await response.json();
+
+        resultado.innerHTML = `
+          <p><strong>Host:</strong> ${ping.host}</p>
+          <p><strong>Latencia promedio:</strong> ${ping.latencia_ms === null ? "Sin respuesta" : ping.latencia_ms + " ms"}</p>
+          <p><strong>Estado:</strong> ${estadoBadge(ping.estado)}</p>
+          <p><strong>Paquetes enviados:</strong> ${ping.paquetes.enviados}</p>
+          <p><strong>Paquetes recibidos:</strong> ${ping.paquetes.recibidos}</p>
+          <p><strong>Paquetes perdidos:</strong> ${ping.paquetes.perdidos}</p>
+        `;
+      } catch (error) {
+        mostrarError("resultado6", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 7
+    // Promise.all() en paralelo
+    // =========================
+    async function ejercicio7() {
+      const resultado = document.getElementById("resultado7");
+
+      try {
+        const [resProto, resTrafico] = await Promise.all([
+          fakeFetch("/api/protocolos"),
+          fakeFetch("/api/trafico")
+        ]);
+
+        const [protocolos, trafico] = await Promise.all([
+          resProto.json(),
+          resTrafico.json()
+        ]);
+
+        const avgIn = (trafico.reduce((suma, item) => suma + item.in_mbps, 0) / trafico.length).toFixed(2);
+
+        let html = `<p><strong>Promedio de tráfico entrante:</strong> ${avgIn} Mbps</p>`;
+        html += `
+          <table>
+            <tr>
+              <th>Protocolo</th>
+              <th>Estado</th>
+              <th>Vecinos</th>
+            </tr>
+        `;
+
+        protocolos.forEach(p => {
+          html += `
+            <tr>
+              <td>${p.nombre}</td>
+              <td>${estadoBadge(p.estado)}</td>
+              <td>${p.neighbors ?? 0}</td>
+            </tr>
+          `;
+        });
+
+        html += `</table>`;
+        resultado.innerHTML = html;
+      } catch (error) {
+        mostrarError("resultado7", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 8
+    // Topología + renderizado condicional
+    // =========================
+    async function ejercicio8() {
+      const resultado = document.getElementById("resultado8");
+
+      try {
+        const response = await fakeFetch("/api/topologia");
+        const { nodos, enlaces } = await response.json();
+
+        const iconos = {
+          router: "⬡",
+          switch_l3: "◈",
+          firewall: "⬛",
+          ap: "◉",
+          server: "▦",
+          nube: "☁"
+        };
+
+        let html = `<h3>Nodos</h3><div class="topologia-grid">`;
+
+        nodos.forEach(nodo => {
+          const icono = iconos[nodo.tipo] || "○";
+          html += `
+            <div class="nodo ${nodo.estado}">
+              <p><strong>${icono} ${nodo.label}</strong></p>
+              <p>Tipo: ${nodo.tipo}</p>
+              <p>Estado: ${estadoBadge(nodo.estado)}</p>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+
+        html += `
+          <h3>Enlaces</h3>
+          <table>
+            <tr>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Velocidad</th>
+              <th>Tipo</th>
+            </tr>
+        `;
+
+        enlaces.forEach(e => {
+          html += `
+            <tr>
+              <td>${e.origen}</td>
+              <td>${e.destino}</td>
+              <td>${e.velocidad}</td>
+              <td>${e.tipo}</td>
+            </tr>
+          `;
+        });
+
+        html += `</table>`;
+        resultado.innerHTML = html;
+      } catch (error) {
+        mostrarError("resultado8", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 9
+    // RegExp + fetch encadenado + spread
+    // =========================
+    async function ejercicio9() {
+      const resultado = document.getElementById("resultado9");
+      const ip = document.getElementById("inputConsultaIP").value.trim();
+
+      try {
+        const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
+        if (!ipRegex.test(ip)) throw new Error("IP inválida");
+
+        const resIP = await fakeFetch(`/api/ipinfo/${ip}`);
+        if (!resIP.ok) throw new Error("IP no encontrada");
+
+        const infoIP = await resIP.json();
+
+        const resDNS = await fakeFetch("/api/dns");
+        const registros = await resDNS.json();
+
+        const combinado = { ...infoIP, dns_registros: registros };
+
+        let html = `
+          <p><strong>IP:</strong> ${combinado.ip}</p>
+          <p><strong>ASN:</strong> ${combinado.asn ?? "No aplica"}</p>
+          <p><strong>Organización:</strong> ${combinado.organizacion}</p>
+          <p><strong>País:</strong> ${combinado.pais}</p>
+          <p><strong>Ciudad:</strong> ${combinado.ciudad}</p>
+          <p><strong>ISP:</strong> ${combinado.isp}</p>
+          <p><strong>Tipo:</strong> ${combinado.tipo}</p>
+          <h3>Registros DNS internos</h3>
+          <table>
+            <tr>
+              <th>Host</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+            </tr>
+        `;
+
+        combinado.dns_registros.forEach(r => {
+          html += `
+            <tr>
+              <td>${r.host}</td>
+              <td>${r.tipo}</td>
+              <td>${r.valor}</td>
+            </tr>
+          `;
+        });
+
+        html += `</table>`;
+        resultado.innerHTML = html;
+      } catch (error) {
+        mostrarError("resultado9", error.message);
+      }
+    }
+
+    // =========================
+    // EJERCICIO 10
+    // Promise.allSettled() + reporte
+    // =========================
+    async function ejercicio10() {
+      const resultado = document.getElementById("resultado10");
+
+      try {
+        const resultados = await Promise.allSettled([
+          fakeFetch("/api/sla").then(r => r.json()),
+          fakeFetch("/api/dispositivos").then(r => r.json()),
+          fakeFetch("/api/alertas").then(r => r.json())
+        ]);
+
+        let html = `
+          <table>
+            <tr>
+              <th>Endpoint</th>
+              <th>Status</th>
+              <th>Detalle</th>
+            </tr>
+        `;
+
+        resultados.forEach((r, i) => {
+          if (r.status === "fulfilled") {
+            html += `
+              <tr>
+                <td>Endpoint ${i + 1}</td>
+                <td>${estadoBadge("fulfilled")}</td>
+                <td>Datos cargados correctamente</td>
+              </tr>
+            `;
+          } else {
+            html += `
+              <tr>
+                <td>Endpoint ${i + 1}</td>
+                <td>${estadoBadge("rejected")}</td>
+                <td>${r.reason}</td>
+              </tr>
+            `;
+          }
+        });
+
+        html += `</table>`;
+
+        if (resultados[0].status === "fulfilled") {
+          html += `<h3>Métricas de SLA</h3><ul>`;
+          resultados[0].value.forEach(item => {
+            html += `
+              <li>
+                ${item.servicio}: ${item.disponibilidad_pct}% | 
+                Latencia ${item.latencia_promedio_ms} ms | 
+                Jitter ${item.jitter_ms} ms | 
+                Pérdida ${item.paquetes_perdidos_pct}%
+              </li>
+            `;
+          });
+          html += `</ul>`;
+        }
+
+        if (resultados[1].status === "fulfilled") {
+          const activos = resultados[1].value.filter(d => d.estado === "up").length;
+          html += `<p><strong>Dispositivos activos:</strong> ${activos}</p>`;
+        }
+
+        if (resultados[2].status === "fulfilled") {
+          const criticasAbiertas = resultados[2].value.filter(a => a.severidad === "critica" && a.estado === "abierta").length;
+          html += `<p><strong>Alertas críticas abiertas:</strong> ${criticasAbiertas}</p>`;
+        }
+
+        resultado.innerHTML = html;
+      } catch (error) {
+        mostrarError("resultado10", error.message);
+      }
+    }
+  </script>
+</body>
+</html>
